@@ -3,12 +3,13 @@
 #include <random>
 #include <cmath>
 
-void langevinEquationsOfMotion( std::vector<std::vector<double>>& pos, 
+LangevinResults langevin_eom( std::vector<std::vector<double>>& pos, 
                                 std::vector<std::vector<double>>& vel, 
                                 double& energy, std::vector<std::vector<double>>& f, 
                                 std::vector<std::vector<double>>& f1, double length, 
                                 double friction_coef, double T_desired, double delt) {
-                                    
+    LangevinResults langevinresults;
+    
     // Calculate random forces
     std::random_device rd;
     std::mt19937 gen(rd());
@@ -21,7 +22,7 @@ void langevinEquationsOfMotion( std::vector<std::vector<double>>& pos,
         random_forces[i][1] = dist(gen);
     }
 
-    f = force_calc(length, f, pos);
+    f = lj_force(length, f, pos);
 
     for (int i = 0; i < pos.size(); i++) {
         vel[i][0] += f[i][0] * delt / 2.0 - friction_coef * vel[i][0] * delt / 2.0 + random_forces[i][0];
@@ -30,12 +31,17 @@ void langevinEquationsOfMotion( std::vector<std::vector<double>>& pos,
         pos[i][1] += vel[i][1] * delt;
     }
 
-    f1 = force_calc(length, f1, pos);
+    f1 = lj_force(length, f1, pos);
 
     for (int i = 0; i < pos.size(); i++) {
         vel[i][0] += f1[i][0] * delt / 2.0 - friction_coef * vel[i][0] * delt / 2.0 + random_forces[i][0];
         vel[i][1] += f1[i][1] * delt / 2.0 - friction_coef * vel[i][1] * delt / 2.0 + random_forces[i][1];
     }
 
-    energy = f1[0][1];
+    langevinresults.energy = f1[0];
+    langevinresults.pos = pos;
+    langevinresults.vel = vel;
+    langevinresults.f1 = f1;
+
+    return langevinresults;
 }

@@ -8,10 +8,10 @@
 
 
 
- init_results init(  std::vector<std::vector<double>>& pos, 
+ InitResults init(  std::vector<std::vector<double>>& pos, 
             std::vector<std::vector<double>>& vel, 
             int lat_size, double length, double sigma) {
-    init_results pos_vel;
+    InitResults initresults;
 
     int cells = length / lat_size;
     int x = 0;
@@ -45,8 +45,8 @@
         vel[i][0] -= mean_vel_x;
         vel[i][1] -= mean_vel_y;
     }
-    pos_vel.pos = pos;
-    pos_vel.vel = vel;
+    initresults.pos = pos;
+    initresults.vel = vel;
 
-    return pos_vel;
+    return initresults;
 }

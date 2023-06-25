@@ -3,7 +3,14 @@
 
 #include <vector>
 
-void newton_eom(std::vector<std::vector<double>>& pos, 
+struct NewtonResults{
+    std::vector<stdL::vector<double>>& pos;
+    std::vector<std::vector<double>>& vel;
+    double& energy;
+    std::vector<std::vector<double>>& f;
+};
+
+NewtonResults newton_eom(std::vector<std::vector<double>>& pos, 
                 std::vector<std::vector<double>>& vel, 
                 double& energy, 
                 std::vector<std::vector<double>>& f, 

@@ -5,11 +5,11 @@
 #include "lj_force.h"
 #include <cmath>
 
-lj_force_results lj_force( double length, 
+LJForceResults lj_force( double length, 
                 std::vector<std::vector<double>>& forces, 
                 const std::vector<std::vector<double>>& pos, 
                 double rc, double& energy) {
-    lj_force_results force_energy;
+    LJForceResults ljforceresults;
 
     int N = pos.size();
 
@@ -42,8 +42,8 @@ lj_force_results lj_force( double length,
             }
         }
     }
-force_energy.forces = forces
-force_energy.energy = energy
+ljforceresults.forces = forces;
+ljforceresults.energy = energy;
 
-return force_energy
+return ljforceresults;
 }

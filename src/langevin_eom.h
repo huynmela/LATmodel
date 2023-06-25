@@ -3,7 +3,14 @@
 
 #include <vector>
 
-void langevin_eom(  std::vector<stdL::vector<double>>& pos,
+struct LangevinResults{
+    std::vector<stdL::vector<double>>& pos;
+    std::vector<std::vector<double>>& vel;
+    double& energy;
+    std::vector<std::vector<double>>& f;
+};
+
+LangevinResults langevin_eom(  std::vector<stdL::vector<double>>& pos,
                     std::vector<std::vector<double>>& vel,
                     double& energy,
                     std::vector<std::vector<double>>& f,

@@ -3,12 +3,13 @@
 
 #include <vectors>
 
-typedef struct init_results{
+struct InitResults{
     std::vector<std::vector<double>>& pos;
     std::vector<std::vector<double>>& vel;
 };
 
-void init(  std::vector<std::vector<double>>& pos, 
+// return type, indicates the function will return value of type InitResults
+InitResults init(  std::vector<std::vector<double>>& pos, 
             std::vector<std::vector<double>>& vel, 
             int lat_size, double length, double sigma);
 
