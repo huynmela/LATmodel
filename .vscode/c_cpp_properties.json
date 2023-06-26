@@ -20,9 +20,23 @@
             "name": "Win32",
             "includePath": [
                 "${workspaceFolder}/**",
-                "C:\\Users\\mel\\Desktop\\vscode_libraries/**",
+                "C:\\Users\\mel\\Desktop\\vscode_libraries\\eigen-3.4.0/**",
+                "C:\\Users\\mel\\Desktop\\vscode_libraries\\example_matplotlib",
+                "C:\\Users\\mel\\gsl\\include/**",
+                "C:\\Users\\mel\\Desktop\\vscode_libraries\\gsl-2.7.1\\vector/**",
+                "C:\\Users\\mel\\Desktop\\vscode_libraries\\gsl-2.7.1\\matrix",
                 "C:\\Users\\mel\\Desktop\\vscode_libraries\\gsl-2.7.1/**",
-                "C:\\Users\\mel\\Desktop\\LAT/**"
+                "C:\\Users\\mel\\Desktop\\LAT/**",
+                "C:\\Users\\mel\\Desktop\\vscode_libraries\\gsl-2.7.1\\multifit",
+                "C:\\Users\\mel\\Desktop\\vscode_libraries\\gsl-2.7.1\\multifit",
+                "C:\\Users\\mel\\Desktop\\vscode_libraries\\cnpy\\cnpy/**",
+                "C:\\Users\\mel\\Desktop\\vscode_libraries\\cnpy\\cnpy/**",
+                "C:/Users/mel/Desktop/vscode_libraries/**",
+                "C:\\Users\\mel\\Desktop\\vscode_libraries\\example_matplotlib/**",
+                "C:\\Users\\mel\\Desktop\\vscode_libraries\\gsl-2.7.1\\multifit/**",
+                "C:\\Users\\mel\\Desktop\\vscode_libraries\\cnpy\\cnpy/**",
+                "C:\\Users\\mel\\anaconda3\\pkgs\\pycparser-2.20-py_2\\site-packages\\pycparser\\utils\\fake_libc_include/**",
+                "C:/Users/mel/Desktop/vscode_libraries/example_matplotlib"
             ],
             "defines": [
                 "_DEBUG",

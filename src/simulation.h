@@ -12,8 +12,8 @@ struct Result {
     std::vector<double> VACF;
 };
 
-Result simulation(  const std::vector<Particle>& pos, 
-                    const std::vector<Particle>& vel, 
+Result simulation(  const std::vector<std::vector<double>>& pos,
+                    const std::vector<std::vector<double>>& vel, 
                     double& energy,
                     const std::vector<std::vector<double>>& f,
                     const std::vector<std::vector<double>>& f1);

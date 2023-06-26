@@ -8,13 +8,11 @@ Example: g++ -o simulation simulation.cpp main.cpp
 #include <cmath>
 #include <algorithm>
 #include <numeric>
-#include <gsl_multifit.h>
-#include "matplotlibcpp.h"
-    namespace plt = matplotlibcpp;
-
+#include <gsl_math.h>
+#include <gsl_multifit_nlinear.h>
+#include "cnpy.h"
 #include "simulation.h"
 
-int main() {
     /* Define the system variables */
     double  tobs = 5.0; // observed time
     double  delt = 0.002; // timestep delta t
@@ -35,6 +33,7 @@ int main() {
     int     gamma = steps / 3; // var. for thermostat rescaling frequency
     int     insteps = static_cast<int>(tobs / sampling); // var. for data collecting frequency
 
+int main() {
     // Initialize the system
     std::vector<std::vector<double>> pos(N, std::vector<double>(2, 0.0));
     std::vector<std::vector<double>> vel(N, std::vector<double>(2, 0.0));
