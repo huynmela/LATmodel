@@ -6,8 +6,6 @@
 #include <cmath>
 #include <random>
 
-
-
  InitResults init(  std::vector<std::vector<double>>& pos, 
             std::vector<std::vector<double>>& vel, 
             int lat_size, double length, double sigma) {

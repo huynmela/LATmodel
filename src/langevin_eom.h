@@ -14,7 +14,6 @@ LangevinResults langevin_eom(  std::vector<stdL::vector<double>>& pos,
                     std::vector<std::vector<double>>& vel,
                     double& energy,
                     std::vector<std::vector<double>>& f,
-                    std::vector<std::vector<double>>& f1,
-                    double length, double friction_coef, double delt);
+                    std::vector<std::vector<double>>& f1);
 
 #endif // LANGEVIN_EOM_H

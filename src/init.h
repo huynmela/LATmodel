@@ -1,7 +1,7 @@
 #ifndef INIT_H
 #define INIT_H
 
-#include <vectors>
+#include <vector>
 
 struct InitResults{
     std::vector<std::vector<double>>& pos;

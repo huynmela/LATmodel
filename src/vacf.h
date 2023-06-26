@@ -1,5 +1,5 @@
-#ifndef VACF_FFT_H
-#define VACF_FFT_H
+#ifndef VACF_H
+#define VACF_H
 
 #include <vector>
 

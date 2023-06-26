@@ -1,3 +1,7 @@
+/* ----------------------------------------------------------------------
+
+---------------------------------------------------------------------- */
+
 #include "langevin_eom.h"
 #include "lj_force.h"
 #include <random>
@@ -5,9 +9,9 @@
 
 LangevinResults langevin_eom( std::vector<std::vector<double>>& pos, 
                                 std::vector<std::vector<double>>& vel, 
-                                double& energy, std::vector<std::vector<double>>& f, 
-                                std::vector<std::vector<double>>& f1, double length, 
-                                double friction_coef, double T_desired, double delt) {
+                                double& energy, 
+                                std::vector<std::vector<double>>& f, 
+                                std::vector<std::vector<double>>& f1) {
     LangevinResults langevinresults;
     
     // Calculate random forces
