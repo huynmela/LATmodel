@@ -3,6 +3,7 @@
 ---------------------------------------------------------------------- */
 
 #include "init.h"
+#include "globals.h"
 #include <cmath>
 #include <random>
 

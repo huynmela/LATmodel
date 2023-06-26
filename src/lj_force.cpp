@@ -1,19 +1,18 @@
 /* ----------------------------------------------------------------------
 
 ---------------------------------------------------------------------- */
-
+#include "globals.h"
 #include "lj_force.h"
 #include <cmath>
 
-LJForceResults lj_force( double length, 
+LJForceResults lj_force(
                 std::vector<std::vector<double>>& forces, 
-                const std::vector<std::vector<double>>& pos, 
-                double rc, double& energy) {
+                const std::vector<std::vector<double>>& pos) {
     LJForceResults ljforceresults;
 
     int N = pos.size();
-
-    energy = 0.0;
+    double rc = std::pow(2, 1/6);
+    double energy = 0.0;
 
     forces.assign(N, std::vector<double>(2, 0.0));
 

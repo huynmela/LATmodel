@@ -4,6 +4,7 @@
 
 #include "langevin_eom.h"
 #include "lj_force.h"
+#include "globals.h"
 #include <random>
 #include <cmath>
 
@@ -26,7 +27,7 @@ LangevinResults langevin_eom( std::vector<std::vector<double>>& pos,
         random_forces[i][1] = dist(gen);
     }
 
-    f = lj_force(length, f, pos);
+    f = lj_force(f, pos).forces;
 
     for (int i = 0; i < pos.size(); i++) {
         vel[i][0] += f[i][0] * delt / 2.0 - friction_coef * vel[i][0] * delt / 2.0 + random_forces[i][0];
@@ -35,14 +36,14 @@ LangevinResults langevin_eom( std::vector<std::vector<double>>& pos,
         pos[i][1] += vel[i][1] * delt;
     }
 
-    f1 = lj_force(length, f1, pos);
+    f1 = lj_force(f1, pos).forces;
 
     for (int i = 0; i < pos.size(); i++) {
         vel[i][0] += f1[i][0] * delt / 2.0 - friction_coef * vel[i][0] * delt / 2.0 + random_forces[i][0];
         vel[i][1] += f1[i][1] * delt / 2.0 - friction_coef * vel[i][1] * delt / 2.0 + random_forces[i][1];
     }
 
-    langevinresults.energy = f1[0];
+    langevinresults.energy = energy;
     langevinresults.pos = pos;
     langevinresults.vel = vel;
     langevinresults.f1 = f1;

@@ -2,8 +2,8 @@
 #include <cmath>
 #include <vector>
 #include <fftw3.h>
-
-#include vacf.h
+#include "globals.h"
+#include "vacf.h"
 
 std::vector<double> vacf_fft(const std::vector<std::vector<std::vector<double>>>& dat) {
     // Get the dimensions of the input data

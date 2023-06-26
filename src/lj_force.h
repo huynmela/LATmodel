@@ -8,10 +8,8 @@ struct LJForceResults{
     double& energy;
 };
 
-LJForceResults lj_force(  double length, 
-                std::vector<std::vector<double>>& forces, 
-                const std::vector<std::vector<double>>& pos, 
-                double rc, 
-                double& energy);
+LJForceResults lj_force(std::vector<std::vector<double>>& forces, 
+                const std::vector<std::vector<double>>& pos
+                );
 
 #endif  // LJ_FORCE_H
