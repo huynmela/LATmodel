@@ -16,14 +16,14 @@
 
 #include "simulation.h"
 
-//#include "vacf.h" DEPRECATED
+//#include "vacf.h"
 
 /* Run the simulation */
 Result simulation(  std::vector<std::vector<double>>& pos,
                     std::vector<std::vector<double>>& vel, 
                     double& energy,
-                    std::vector<std::vector<double>>& force_cur,
-                    std::vector<std::vector<double>>& force_next) {
+                    std::vector<std::vector<double>>& f,
+                    std::vector<std::vector<double>>& f1) {
 
     /* Initialize results arrays, resizes according to tobs from main.cpp*/
     std::vector<double> KE(insteps - 0.1 * insteps);
@@ -41,13 +41,13 @@ Result simulation(  std::vector<std::vector<double>>& pos,
     for (int step = 0; step < steps; ++step) { // runs simulation for all timesteps
         // Calculate equations of motion using Langevin equations
         LangevinResults EOM = langevin_eom(
-                                pos, vel, energy, force_cur, force_next);
+                                pos, vel, energy, f, f1);
         
         // Get the results of the EOM
         std::vector<std::vector<double>> xi = EOM.pos;
         std::vector<std::vector<double>> vi = EOM.vel;
         double ei = EOM.energy;
-        std::vector<std::vector<double>> fi = EOM.force;
+        std::vector<std::vector<double>> fi = EOM.f1;
         
         double sumv2 = 0.0;
         for (const auto& v : vi) {
@@ -73,8 +73,8 @@ Result simulation(  std::vector<std::vector<double>>& pos,
 
         vel = vi;
         pos = xi;
-        force_cur = force_next;
-        force_next = fi;
+        f = f1;
+        f1 = fi;
     }
 
     return result;
