@@ -1,24 +1,33 @@
 {
-  "version": "0.2.0",
+  "version": "2.0.0",
   "configurations": [
     {
-      "name": "C/C++ Runner: Debug Session",
-      "type": "cppdbg",
+      "type": "by-gdb",
       "request": "launch",
-      "args": [],
-      "stopAtEntry": false,
-      "externalConsole": true,
-      "cwd": "c:/Users/mel/Desktop/LAT",
-      "program": "c:/Users/mel/Desktop/LAT/build/Debug/outDebug",
-      "MIMode": "gdb",
-      "miDebuggerPath": "gdb",
-      "setupCommands": [
-        {
-          "description": "Enable pretty-printing for gdb",
-          "text": "-enable-pretty-printing",
-          "ignoreFailures": true
-        }
-      ]
-    }
+      "name": "Launch(SSH)",
+      "program": "Input program path on remote.",
+      "cwd": "Input remote directory",
+      "ssh": {
+        "enabled": true,
+        "username": "root",
+        "address": "ip:port",
+        "passwordType": "none"
+      }
+    },
+    {
+      "type": "by-gdb",
+      "request": "attach",
+      "name": "Attach(gdb)",
+      "program": "${fileBasenameNoExtension}",
+      "cwd": "${workspaceRoot}",
+      "processId": 1234
+    },
+    {
+      "type": "by-gdb",
+      "request": "launch",
+      "name": "Launch(gdb)",
+      "program": "${fileBasenameNoExtension}",
+      "cwd": "${workspaceRoot}"
+  } 
   ]
 }
