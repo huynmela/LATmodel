@@ -8,9 +8,9 @@
 #include <random>
 
  InitResults init(  std::vector<std::vector<double>>& pos, 
-            std::vector<std::vector<double>>& vel, 
-            int lat_size, double length, double sigma) {
-    InitResults initresults;
+            std::vector<std::vector<double>>& vel 
+            ) {
+    InitResults initresults(pos, vel);
 
     int cells = length / lat_size;
     int x = 0;

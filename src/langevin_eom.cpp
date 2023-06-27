@@ -13,7 +13,7 @@ LangevinResults langevin_eom( std::vector<std::vector<double>>& pos,
                                 double& energy, 
                                 std::vector<std::vector<double>>& f, 
                                 std::vector<std::vector<double>>& f1) {
-    LangevinResults langevinresults;
+    LangevinResults langevinresults(pos, vel, energy, f1);
     
     // Calculate random forces
     std::random_device rd;

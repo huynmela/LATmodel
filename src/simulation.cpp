@@ -8,6 +8,8 @@
 #include <cmath>
 #include <fstream>
 
+#include "globals.h"
+
 #include "init.h"
 #include "lj_force.h"
 #include "langevin_eom.h"
@@ -15,11 +17,6 @@
 #include "simulation.h"
 
 #include "vacf.h"
-
-/* Initialize the system */
-InitResults initial = init(lat_size, length, sigma); // returns initial positions and random velocities of all particles
-std::vector<std::vector<double>>& pos = initial.pos;
-std::vector<std::vector<double>>& vel = initial.vel;
 
 /* Run the simulation */
 Result simulation(  std::vector<std::vector<double>>& pos,
@@ -29,22 +26,22 @@ Result simulation(  std::vector<std::vector<double>>& pos,
                     std::vector<std::vector<double>>& f1) {
 
     /* Initialize results arrays, resizes according to tobs from main.cpp*/
-    Result result; // results struct
-    // 
-    result.KE.resize(insteps - 0.1 * insteps);
-    result.PE.resize(insteps - 0.1 * insteps);
-    result.positions.resize(steps);
-    result.velocities.resize(steps);
-    result.T.resize(steps);
-    result.VACF.resize(steps);
+    std::vector<double> KE(insteps - 0.1 * insteps);
+    std::vector<double> PE(insteps - 0.1 * insteps);
+    std::vector<std::vector<std::vector<double>>> positions(steps);
+    std::vector<std::vector<std::vector<double>>> velocities(steps);
+    std::vector<double> T(steps);
+    std::vector<double> VACF(steps);
+
+    Result result(KE, PE, positions, velocities, T, VACF); // store arrays in results struct
 
     // Start simulation
     int count = 0;
 
-    for (int step = 0; step < steps; ++step) {
+    for (int step = 0; step < steps; ++step) { // runs simulation for all timesteps
         // Calculate equations of motion using Langevin equations
         LangevinResults EOM = langevin_eom(
-                                pos, vel, f, f1, length, friction_coef);
+                                pos, vel, energy, f, f1);
         
         // Get the results of the EOM
         std::vector<std::vector<double>> xi = EOM.pos;
@@ -54,7 +51,7 @@ Result simulation(  std::vector<std::vector<double>>& pos,
         
         double sumv2 = 0.0;
         for (const auto& v : vi) {
-            sumv2 += v.x * v.x + v.y * v.y;
+            sumv2 += v[0] * v[0] + v[1] * v[1];
         }
 
         // Save data

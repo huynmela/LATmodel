@@ -3,14 +3,22 @@
 
 #include <vector>
 
-struct Result {
+typedef struct Result {
     std::vector<double> KE; 
     std::vector<double> PE;
     std::vector<std::vector<std::vector<double>>> positions; // (timesteps, particles, dimensions)
     std::vector<std::vector<std::vector<double>>> velocities; // (timesteps, particles, dimensions)
     std::vector<double> T;
     std::vector<double> VACF;
-};
+
+    Result(std::vector<double> KE_,
+        std::vector<double> PE_,
+        std::vector<std::vector<std::vector<double>>> positions_, // (timesteps, particles, dimensions)
+        std::vector<std::vector<std::vector<double>>> velocities_, // (timesteps, particles, dimensions)
+        std::vector<double> T_,
+        std::vector<double> VACF_)
+        : KE(KE_), PE(PE_), positions(positions_), velocities(velocities_), T(T_), VACF(VACF_) {}
+} Result;
 
 Result simulation(  const std::vector<std::vector<double>>& pos,
                     const std::vector<std::vector<double>>& vel, 

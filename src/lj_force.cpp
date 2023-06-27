@@ -3,12 +3,13 @@
 ---------------------------------------------------------------------- */
 #include "globals.h"
 #include "lj_force.h"
+#include "langevin_eom.h"
+#include "newton_eom.h"
 #include <cmath>
 
 LJForceResults lj_force(
                 std::vector<std::vector<double>>& forces, 
-                const std::vector<std::vector<double>>& pos) {
-    LJForceResults ljforceresults;
+                std::vector<std::vector<double>>& pos) {
 
     int N = pos.size();
     double rc = std::pow(2, 1/6);
@@ -41,6 +42,8 @@ LJForceResults lj_force(
             }
         }
     }
+LJForceResults ljforceresults(energy, forces);
+
 ljforceresults.forces = forces;
 ljforceresults.energy = energy;
 

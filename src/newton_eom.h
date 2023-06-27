@@ -3,18 +3,23 @@
 
 #include <vector>
 
-struct NewtonResults{
-    std::vector<stdL::vector<double>>& pos;
-    std::vector<std::vector<double>>& vel;
+typedef struct NewtonResults{
+    std::vector<std::vector<double>>& pos; // (timesteps, particles, [x, y])
+    std::vector<std::vector<double>>& vel; // (timesteps, particles, [x, y])
     double& energy;
-    std::vector<std::vector<double>>& f;
-};
+    std::vector<std::vector<double>>& f1; // (timesteps, particles, [x, y])
+
+    NewtonResults(std::vector<std::vector<double>>& pos_,
+        std::vector<std::vector<double>>& vel_,
+        double& energy_,
+        std::vector<std::vector<double>>& f1_)
+        : pos(pos_), vel(vel_), energy(energy_), f1(f1_) {}
+} NewtonResults;
 
 NewtonResults newton_eom(std::vector<std::vector<double>>& pos, 
                 std::vector<std::vector<double>>& vel, 
                 double& energy, 
                 std::vector<std::vector<double>>& f, 
-                std::vector<std::vector<double>>& f1, 
-                double length, double delt);
+                std::vector<std::vector<double>>& f1);
 
 #endif  // NEWTON_EOM_H
