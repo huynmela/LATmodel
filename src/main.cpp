@@ -1,52 +1,43 @@
-/* ----------------------------------------------------------------------
-
----------------------------------------------------------------------- */
-
 #include <iostream>
+#include <fstream>
 #include <vector>
-#include <cmath>
-#include <algorithm>
-#include <numeric>
 #include "simulation.h"
 #include "globals.h"
-#include <fstream>
-#include <string>
-#include <iomanip>
 #include "init.h"
 
-// Function to write a vector to a file
-template <typename T>
-void writeVectorToFile(const std::vector<T>& vec, std::ofstream& file) {
-    for (const auto& value : vec) {
-        file << value << ",";
-    }
-    file << "\n";
-}
+// Global variable declarations
+double tobs = 5.0;                              // observed time
+double delt = 0.002;                            // timestep delta t
 
-// Function to write a 2D vector to a file
-template <typename T>
-void writeMatrixToFile(const std::vector<std::vector<T>>& matrix, std::ofstream& file) {
-    for (const auto& row : matrix) {
-        for (const auto& value : row) {
-            file << value << ",";
-        }
-        file << "\n";
-    }
-}
+int lat_size = 17;                              // lattice cell size
+double length = 20.0;                           // length of the box
+
+int N = lat_size * lat_size;                    // total number of particles
+
+double sigma = 0.67082039325; //sqrt(0.45);     // spread of the distribution
+double T_desired = sigma * sigma;               // desired temperature for Langevin thermostat
+
+double friction_coef = 1.0;                     // friction coefficient for Langevin EOM
+
+double sampling = 0.1;                          // var. for data collecting frequency
+int tau = static_cast<int>(tobs / sampling);    // var. for data collecting frequency
+int steps = static_cast<int>(tobs / delt);      // var. for data collecting frequency
+int gamma = steps / 3;                          // var. for thermostat rescaling frequency
+int insteps = static_cast<int>(tobs / sampling);// var. for data collecting frequency
+
 
 int main() {
     // Initialize the system
     std::vector<std::vector<double>> pos(N, std::vector<double>(2, 0.0));
     std::vector<std::vector<double>> vel(N, std::vector<double>(2, 0.0));
-    std::vector<std::vector<double>> f(N, std::vector<double>(2, 0.0));
-    std::vector<std::vector<double>> f1(N, std::vector<double>(2, 0.0));
+    std::vector<std::vector<double>> force_cur(N, std::vector<double>(2, 0.0));
+    std::vector<std::vector<double>> force_next(N, std::vector<double>(2, 0.0));
     double energy = 0;
 
-    InitResults initial = init(pos, vel); // returns initial positions and random velocities of all particles
-
+    InitResults initial = init(pos, vel);
 
     // Run the simulation
-    Result result = simulation(initial.pos, initial.vel, energy, f, f1);
+    Result result = simulation(initial.pos, initial.vel, energy, force_cur, force_next);
 
     // Access the results
     std::vector<double> KE = result.KE;
@@ -54,31 +45,49 @@ int main() {
     std::vector<std::vector<std::vector<double>>> positions = result.positions;
     std::vector<std::vector<std::vector<double>>> velocities = result.velocities;
     std::vector<double> T = result.T;
-    std::vector<double> VACF = result.VACF;
+    //std::vector<double> VACF = result.VACF; DEPRECATED
 
-// Export the simulation results to a CSV file
-    std::string filename = "simulation_results.csv";
-    std::ofstream file(filename);
+    // Export the simulation results to CSV files
+    std::ofstream keFile("KE.csv");
+    std::ofstream peFile("PE.csv");
+    std::ofstream tFile("T.csv");
+    // std::ofstream vacfFile("VACF.csv"); DEPRECATED
+    std::ofstream positionsFile("positions.csv");
+    std::ofstream velocitiesFile("velocities.csv");
 
-    // Write the header
-    file << "KE,PE,T,VACF\n";
-
-    // Write the results
-    writeVectorToFile(KE, file);
-    writeVectorToFile(PE, file);
-    writeVectorToFile(T, file);
-    writeVectorToFile(VACF, file);
+    // Write the results to the respective files
+    for (size_t i = 0; i < KE.size(); i++) {
+        keFile << KE[i] << "\n";
+        peFile << PE[i] << "\n";
+        tFile << T[i] << "\n";
+        //vacfFile << VACF[i] << "\n"; DEPRECATED
+    }
 
     // Write the positions
-    file << "x,y\n";
-    writeMatrixToFile(positions, file);
+    for (const auto& frame : positions) {
+        for (const auto& particle : frame) {
+            positionsFile << particle[0] << "," << particle[1] << ",";
+        }
+        positionsFile << "\n";
+    }
 
     // Write the velocities
-    file << "vx,vy\n";
-    writeMatrixToFile(velocities, file);
+    for (const auto& frame : velocities) {
+        for (const auto& particle : frame) {
+            velocitiesFile << particle[0] << "," << particle[1] << ",";
+        }
+        velocitiesFile << "\n";
+    }
 
-    file.close();
-    std::cout << "Simulation results have been exported to " << filename << std::endl;
+    // Close the files
+    keFile.close();
+    peFile.close();
+    tFile.close();
+    //vacfFile.close(); DEPRECATED
+    positionsFile.close();
+    velocitiesFile.close();
+
+    std::cout << "Simulation results have been exported to CSV files." << std::endl;
 
     return 0;
 }

@@ -1,8 +1,10 @@
+#define _USE_MATH_DEFINES
+
 #include <iostream>
 #include <cmath>
 #include <vector>
-#include <fftw3.h>
-#include "globals.h"
+#include </Users/mel/Desktop/vscode_libraries/vcpkg/packages/fftw3_x86-windows/include/fftw3.h> //gotta fix this some time lol
+//#include "globals.h"
 #include "vacf.h"
 
 std::vector<double> vacf_fft(const std::vector<std::vector<std::vector<double>>>& dat) {

@@ -15,7 +15,7 @@ LJForceResults lj_force(
     double rc = std::pow(2, 1/6);
     double energy = 0.0;
 
-    forces.assign(N, std::vector<double>(2, 0.0));
+    forces.assign(N, std::vector<double>(2, 0.0)); // initialize with all zeros
 
     for (int i = 0; i < N; i++) {
         for (int j = i + 1; j < N; j++) {

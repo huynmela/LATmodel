@@ -9,15 +9,15 @@ typedef struct Result {
     std::vector<std::vector<std::vector<double>>> positions; // (timesteps, particles, dimensions)
     std::vector<std::vector<std::vector<double>>> velocities; // (timesteps, particles, dimensions)
     std::vector<double> T;
-    std::vector<double> VACF;
+    //std::vector<double> VACF; DEPRECATED
 
     Result(std::vector<double> KE_,
         std::vector<double> PE_,
         std::vector<std::vector<std::vector<double>>> positions_, // (timesteps, particles, dimensions)
         std::vector<std::vector<std::vector<double>>> velocities_, // (timesteps, particles, dimensions)
-        std::vector<double> T_,
-        std::vector<double> VACF_)
-        : KE(KE_), PE(PE_), positions(positions_), velocities(velocities_), T(T_), VACF(VACF_) {}
+        std::vector<double> T_)
+        // std::vector<double> VACF_) DEPRECATED
+        : KE(KE_), PE(PE_), positions(positions_), velocities(velocities_), T(T_) {} //, VACF(VACF_) {} DEPRECATED
 } Result;
 
 Result simulation(  const std::vector<std::vector<double>>& pos,

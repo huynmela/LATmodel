@@ -1,9 +1,10 @@
 /* ----------------------------------------------------------------------
 
 ---------------------------------------------------------------------- */
-
-#include "langevin_eom.h"
+#define _USE_MATH_DEFINES
 #include "lj_force.h"
+#include "langevin_eom.h"
+#include "simulation.h"
 #include "globals.h"
 #include <random>
 #include <cmath>

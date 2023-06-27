@@ -1,5 +1,9 @@
-#include "newton_eom.h"
+/* ----------------------------------------------------------------------
+
+---------------------------------------------------------------------- */
 #include "lj_force.h"
+#include "newton_eom.h"
+#include "simulation.h"
 #include "globals.h"
 
 NewtonResults newton_eom(std::vector<std::vector<double>>& pos, 
