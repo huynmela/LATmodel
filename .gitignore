@@ -1,6 +1,9 @@
-/** 
+/* 
+/*/
 !/.gitignore
 
-!/python/*
-!/data/*
-!/src/*
+!/python/
+!/data/
+!/src/
+/data/.vs/
+/src/vc*
