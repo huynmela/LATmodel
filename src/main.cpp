@@ -35,10 +35,10 @@ int main() {
     double energy = 0;
 
     InitResults initial = init(pos, vel);
-
+    std::cout << "Starting simulation run...\n" << std::endl;
     // Run the simulation
     Result result = simulation(initial.pos, initial.vel, energy, force_cur, force_next);
-
+    std::cout << "Simulation completed.\n" << std::endl;
     // Access the results
     std::vector<double> KE = result.KE;
     std::vector<double> PE = result.PE;
@@ -55,6 +55,7 @@ int main() {
     std::ofstream positionsFile("positions.csv");
     std::ofstream velocitiesFile("velocities.csv");
 
+    std::cout << "Writing KE, PE, T, position, and velocity results..." << std::endl;
     // Write the results to the respective files
     for (size_t i = 0; i < KE.size(); i++) {
         keFile << KE[i] << "\n";
@@ -78,7 +79,7 @@ int main() {
         }
         velocitiesFile << "\n";
     }
-
+    std::cout << "Simulation results have been exported to CSV files." << std::endl;
     // Close the files
     keFile.close();
     peFile.close();
@@ -87,7 +88,6 @@ int main() {
     positionsFile.close();
     velocitiesFile.close();
 
-    std::cout << "Simulation results have been exported to CSV files." << std::endl;
 
     return 0;
 }

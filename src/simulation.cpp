@@ -39,6 +39,7 @@ Result simulation(  std::vector<std::vector<double>>& pos,
     int count = 0;
 
     for (int step = 0; step < steps; ++step) { // runs simulation for all timesteps
+        std::cout << "Timestep: " << step << std::endl;
         // Calculate equations of motion using Langevin equations
         LangevinResults EOM = langevin_eom(
                                 pos, vel, energy, f, f1);
