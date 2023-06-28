@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "configurations": [
+    {
+      "type": "by-gdb",
+      "request": "launch",
+      "name": "Launch(SSH)",
+      "program": "Input program path on remote.",
+      "cwd": "Input remote directory",
+      "ssh": {
+        "enabled": true,
+        "username": "root",
+        "address": "ip:port",
+        "passwordType": "none"
+      }
+    },
+    {
+      "type": "by-gdb",
+      "request": "attach",
+      "name": "Attach(gdb)",
+      "program": "${fileBasenameNoExtension}",
+      "cwd": "${workspaceRoot}",
+      "processId": 1234
+    },
+    {
+      "type": "by-gdb",
+      "request": "launch",
+      "name": "Launch(gdb)",
+      "program": "${fileBasenameNoExtension}",
+      "cwd": "${workspaceRoot}"
+  } 
+  ]
+}
