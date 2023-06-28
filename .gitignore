@@ -1,7 +1,6 @@
 /** 
 !/.gitignore
 
-!/csv/*
-!/animations/*
-!/figures/*
+!/python/*
+!/data/*
 !/src/*
