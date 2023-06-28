@@ -1,0 +1,7 @@
+/** 
+!/.gitignore
+
+!/csv/*
+!/animations/*
+!/figures/*
+!/src/*
