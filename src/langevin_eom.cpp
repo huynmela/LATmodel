@@ -36,8 +36,10 @@ LangevinResults langevin_eom( std::vector<std::vector<double>>& pos,
         pos[i][0] += vel[i][0] * delt;
         pos[i][1] += vel[i][1] * delt;
     }
+    LJForceResults LJi = lj_force(f1, pos);
 
-    f1 = lj_force(f1, pos).forces;
+    f1 = LJi.forces;
+    energy = LJi.energy;
 
     for (int i = 0; i < pos.size(); i++) {
         vel[i][0] += f1[i][0] * delt / 2.0 - friction_coef * vel[i][0] * delt / 2.0 + random_forces[i][0];
