@@ -20,10 +20,10 @@ typedef struct Result {
         : KE(KE_), PE(PE_), positions(positions_), velocities(velocities_), T(T_) {} //, VACF(VACF_) {} DEPRECATED
 } Result;
 
-Result simulation(  const std::vector<std::vector<double>>& pos,
-                    const std::vector<std::vector<double>>& vel, 
+Result simulation(  std::vector<std::vector<double>>& pos,
+                    std::vector<std::vector<double>>& vel, 
                     double& energy,
-                    const std::vector<std::vector<double>>& f,
-                    const std::vector<std::vector<double>>& f1);
+                    std::vector<std::vector<double>>& f,
+                    std::vector<std::vector<double>>& f1);
 
 #endif

@@ -18,22 +18,22 @@
 
 //#include "vacf.h"
 
+/* Initialize results arrays, resizes according to tobs*/
+std::vector<double> KE(insteps - 0.1 * insteps);
+std::vector<double> PE(insteps - 0.1 * insteps);
+std::vector<std::vector<std::vector<double>>> positions(steps);
+std::vector<std::vector<std::vector<double>>> velocities(steps);
+std::vector<double> T(steps);
+//std::vector<double> VACF(steps);
+
+Result result(KE, PE, positions, velocities, T); //, VACF); // store arrays in results struct
+
 /* Run the simulation */
 Result simulation(  std::vector<std::vector<double>>& pos,
                     std::vector<std::vector<double>>& vel, 
                     double& energy,
                     std::vector<std::vector<double>>& f,
                     std::vector<std::vector<double>>& f1) {
-
-    /* Initialize results arrays, resizes according to tobs from main.cpp*/
-    std::vector<double> KE(insteps - 0.1 * insteps);
-    std::vector<double> PE(insteps - 0.1 * insteps);
-    std::vector<std::vector<std::vector<double>>> positions(steps);
-    std::vector<std::vector<std::vector<double>>> velocities(steps);
-    std::vector<double> T(steps);
-    //std::vector<double> VACF(steps);
-
-    Result result(KE, PE, positions, velocities, T); //, VACF); // store arrays in results struct
 
     // Start simulation
     int count = 0;

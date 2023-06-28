@@ -17,6 +17,8 @@ LJForceResults lj_force(
 
     forces.assign(N, std::vector<double>(2, 0.0)); // initialize with all zeros
 
+    LJForceResults ljforceresults(energy, forces);
+
     for (int i = 0; i < N; i++) {
         for (int j = i + 1; j < N; j++) {
             double xr = pos[i][0] - pos[j][0];
@@ -42,7 +44,6 @@ LJForceResults lj_force(
             }
         }
     }
-LJForceResults ljforceresults(energy, forces);
 
 ljforceresults.forces = forces;
 ljforceresults.energy = energy;
