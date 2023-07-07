@@ -3,6 +3,7 @@
 !/.gitignore
 
 !/python/
+/python/.vs/*
 !/data/*/
 !/src/
 /data/.vs/
