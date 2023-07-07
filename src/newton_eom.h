@@ -20,6 +20,7 @@ NewtonResults newton_eom(std::vector<std::vector<double>>& pos,
                 std::vector<std::vector<double>>& vel, 
                 double& energy, 
                 std::vector<std::vector<double>>& f, 
-                std::vector<std::vector<double>>& f1);
+                std::vector<std::vector<double>>& f1,
+                std::vector<std::vector<int>>& neighborlist);
 
 #endif  // NEWTON_EOM_H

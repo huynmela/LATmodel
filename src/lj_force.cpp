@@ -6,13 +6,13 @@
 #include "langevin_eom.h"
 #include "newton_eom.h"
 #include <cmath>
+#include "update_neighborlist.h"
 
 LJForceResults lj_force(
                 std::vector<std::vector<double>>& forces, 
-                std::vector<std::vector<double>>& pos) {
+                std::vector<std::vector<double>>& pos,
+                std::vector<std::vector<int>>& neighborlist) {
 
-    int N = pos.size();
-    double rc = std::pow(2, 1/6);
     double energy = 0.0;
 
     forces.assign(N, std::vector<double>(2, 0.0)); // initialize with all zeros
@@ -20,7 +20,7 @@ LJForceResults lj_force(
     LJForceResults ljforceresults(energy, forces);
 
     for (int i = 0; i < N; i++) {
-        for (int j = i + 1; j < N; j++) {
+        for (int j : neighborlist[i]) {
             double xr = pos[i][0] - pos[j][0];
             xr = xr - length * round(xr / length);
             double yr = pos[i][1] - pos[j][1];

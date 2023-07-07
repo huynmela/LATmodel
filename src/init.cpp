@@ -4,17 +4,19 @@
 
 #include "init.h"
 #include "globals.h"
+#include "update_neighborlist.h"
 #include <cmath>
 #include <random>
 
  InitResults init(  std::vector<std::vector<double>>& pos, 
-            std::vector<std::vector<double>>& vel 
-            ) {
-    InitResults initresults(pos, vel);
+            std::vector<std::vector<double>>& vel,
+            std::vector<std::vector<int>>& neighborlist,
+            bool& neighborlist_updated) {
+    InitResults initresults(pos, vel, neighborlist);
 
     int cells = length / lat_size;
     int x = 0;
-
+    // initialize the positions and velocities
     for (int i = 0; i < lat_size; i++) {
         for (int j = 0; j < lat_size; j++) {
             pos[x][0] = i * cells;
@@ -28,7 +30,6 @@
             x++;
         }
     }
-
     double sum_vel_x = 0.0;
     double sum_vel_y = 0.0;
 
@@ -46,6 +47,11 @@
     }
     initresults.pos = pos;
     initresults.vel = vel;
+
+    // initialize neighborlist
+    update_neighborlist(pos, neighborlist, neighborlist_updated);
+
+    initresults.neighborlist = neighborlist;
 
     return initresults;
 }

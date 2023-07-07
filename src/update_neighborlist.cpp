@@ -1,0 +1,35 @@
+/* ----------------------------------------------------------------------
+
+---------------------------------------------------------------------- */
+#include "update_neighborlist.h"
+#include "globals.h"
+#include <cmath>
+
+void update_neighborlist(std::vector<std::vector<double>>& pos,
+	std::vector<std::vector<int>>& neighborlist,
+	bool& neighborlist_updated) {
+
+	// Flag to indicate if the neighborlist was updated
+	neighborlist_updated = false;
+
+	// Clear the neighbor list
+	for (auto& neighbors : neighborlist) {
+		neighbors.clear();
+	}
+
+	// Update the neighbor list looking at curent positions
+	for (int i = 0; i < pos.size() - 1; ++i) {
+		for (int j = i + 1; j < pos.size(); ++j) {
+			double dx = pos[i][0] - pos[j][0];
+			double dy = pos[i][1] - pos[j][1];
+			double distance = std::sqrt(dx * dx + dy * dy);
+
+			if (distance < rc) {
+				neighborlist[i].push_back(j);
+				neighborlist[j].push_back(i);
+
+				neighborlist_updated = true; // Set the flag to indicate update
+			}
+		}
+	}
+}

@@ -5,15 +5,18 @@
 #include "newton_eom.h"
 #include "simulation.h"
 #include "globals.h"
+#include "update_neighborlist.h"
 
 NewtonResults newton_eom(std::vector<std::vector<double>>& pos, 
                 std::vector<std::vector<double>>& vel, 
                 double& energy, 
                 std::vector<std::vector<double>>& f, 
-                std::vector<std::vector<double>>& f1) {
+                std::vector<std::vector<double>>& f1,
+                std::vector<std::vector<int>>& neighborlist,
+                bool& neighborlist_updated) {
     NewtonResults newtonresults(pos, vel, energy, f1);
     
-    f = lj_force(f, pos).forces;
+    f = lj_force(f, pos, neighborlist).forces;
 
     for (int i = 0; i < pos.size(); i++) {
         vel[i][0] += f[i][0] * delt / 2.0;
@@ -22,7 +25,9 @@ NewtonResults newton_eom(std::vector<std::vector<double>>& pos,
         pos[i][1] += vel[i][1] * delt;
     }
 
-    f1 = lj_force(f1, pos).forces;
+    update_neighborlist(pos, neighborlist, neighborlist_updated);
+
+    f1 = lj_force(f1, pos, neighborlist).forces;
 
     for (int i = 0; i < pos.size(); i++) {
         vel[i][0] += f1[i][0] * delt / 2.0;
