@@ -11,8 +11,9 @@
  InitResults init(  std::vector<std::vector<double>>& pos, 
             std::vector<std::vector<double>>& vel,
             std::vector<std::vector<int>>& neighborlist,
-            bool& neighborlist_updated) {
-    InitResults initresults(pos, vel, neighborlist);
+            bool& neighborlist_updated,
+            std::vector<std::vector<double>>& bond_list) {
+    InitResults initresults(pos, vel, neighborlist, bond_list);
 
     int cells = length / lat_size;
     int x = 0;
@@ -50,8 +51,10 @@
 
     // initialize neighborlist
     update_neighborlist(pos, neighborlist, neighborlist_updated);
-
     initresults.neighborlist = neighborlist;
+
+    // initialize bondlist
+    bond_list.assign(N, std::vector<double>(N)); // 2D vector, size N, -1 indicate no bond
 
     return initresults;
 }

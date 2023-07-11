@@ -1,7 +1,11 @@
+"""
+
+"""
 import os
 import numpy as np
 import matplotlib.pyplot as plt
-import numba as nb
+from numba import njit
+from scipy.fft import fft, ifft
 from scipy.optimize import curve_fit
 from scipy.integrate import cumtrapz
 import scipy.stats
@@ -21,7 +25,6 @@ friction_coef = 1.
 sampling = 0.1
 tau = int(tobs / sampling) # sampling frequency  
 steps = int(tobs / delt) # total timesteps
-gamma = int(steps / 3) # velocity rescaling frequency
 insteps = int(tobs / sampling) # sampling timesteps 
 N = lat_size * lat_size # number of particles defined by square matrix 
 rho = N / area # total density of the system
@@ -46,35 +49,49 @@ def simulation_results(PATH=os.path.join(os.getcwd(), '..', 'data', 'results')):
     velocities = velocities_raw.reshape(-1, N, 2)
 
     return ke, pe, positions, velocities, T
-
-@nb.jit(nopython=True)
-def vvacf(dat): # off the fly
+# NOTE: issue with normalizing data. Check to see how the data is being normalized here and return 
+def vvacf(dat):
     """
-    Computes the velocity autocorrelation function (VACF) of a system of particles.
-    Does so explicitly from the simulation itself.
-    """    
-    # Get the number of timesteps and number of particles
-    timesteps, N, dim = dat.shape
-    # Initialize the correlation array to zeros
-    corr = np.zeros((timesteps))
-    # Compute the velocity autocorrelation for all time lags
-    for i in range(timesteps):
-        z = 0
-        for j in range(timesteps - i):
-            corr[i] += np.sum(dat[j] * dat[j+i])
-            z += 1
-        corr[i] /= z 
-    # Truncate the correlation array to the appropriate length
-    #corr = corr[:timesteps]
-    return corr / N # divided by N if the dot products going into vvac(t) involve velocity vectors for the entire system
+    Computes the velocity autocorrelation function (VACF) of a system of particles on the fly.
+    Data input is windowed using the Hanning window function.
+    Windowed data is FFT'd to find the Power Spectral Density (PSD), then inverse FFT for VACF.
+    """
+    timesteps, n_particles, v_dims = dat.shape
+
+    window_size = int(timesteps / 2)
+    window = np.hanning(window_size)
+    dat_windowed = dat[:window_size] * window[:, np.newaxis, np.newaxis]
+
+    fft_result = fft(dat_windowed, axis=0)
+    psd = np.abs(fft_result) ** 2
+    vacf_result = ifft(psd, axis=0).real
+
+    VACF = np.mean(vacf_result, axis=(1, 2))
+
+    return VACF / N
+
+
+    ## Get the number of timesteps and number of particles
+    #timesteps, N, dim = dat.shape
+    ## Initialize the correlation array to zeros
+    #corr = np.zeros((timesteps))
+    ## Compute the velocity autocorrelation for all time lags
+    #for i in range(timesteps):
+    #    z = 0
+    #    for j in range(timesteps - i):
+    #        corr[i] += np.sum(dat[j] * dat[j+i])
+    #        z += 1
+    #    corr[i] /= z 
+    ## Truncate the correlation array to the appropriate length
+    ##corr = corr[:timesteps]
+    #return corr / N # divided by N if the dot products going into vvac(t) involve velocity vectors for the entire system
 
 # Function for xyz output for VMD
 def traj_file(x, filename):
     timesteps, N, dim = x.shape
     with open(filename + '.xyz', 'w') as csvfile:
         file = csv.writer(csvfile, delimiter='\t')
-        skip = 100
-        for time in range(0, len(x), 100): # skip every 100 timesteps
+        for time in range(0, len(x), 50): # skip every 100 timesteps
             file.writerow([int(N)]) # number of particles
             file.writerow('') # comment line
             for particle in range(N):
@@ -82,7 +99,7 @@ def traj_file(x, filename):
                 file.writerow(row)
 
 # MSD calculations
-@nb.jit(nopython=True)
+@njit
 def msd(positions, delta_t):
     """
     Calculate the mean squared displacement as a function of time lag tau, taking into account periodic boundary conditions.
@@ -115,7 +132,7 @@ def msd(positions, delta_t):
     return time_lags, msd_vals
 
 # RDF function
-@nb.jit(nopython=True)
+@njit
 def calculate_rdf(positions):
     """
     Calculates the radial distribution function (g(r)) of a system of particles in a 2D system.
@@ -174,7 +191,7 @@ def calculate_rdf(positions):
 KE, PE, positions, v, T = simulation_results() 
 
 ##### view trajectory
-traj_file(positions, os.path.join(os.getcwd(), '..', 'data', 'animations', str(tobs)+'_dt_'+str(delt)+'.xyz'))
+traj_file(positions, os.path.join(os.getcwd(), '..', 'data', 'animations', str(tobs)+'_dt_'+str(delt)))
 
 ##### gaussian fitting to histogram
 print("Creating velocity histogram")
@@ -206,11 +223,10 @@ slope, intercept, r_val, p_val, std_err = scipy.stats.linregress(time_lags[fit_r
 
 # Calculate the diffusion coefficient as half the slope of the fit line (2dDt \alpha MSD)
 D_msd = slope / 4 # MSD diffusion coefficient
-D_vvac = cumtrapz(vvac, dx=delt)[-1] / (2) # this is vvac diffusion coefficient
-
+D_vvac = cumtrapz(vvac[:int(len(vvac) * 0.80)], dx=delt)[-1] / 2 # VACF diffusion coefficient
 ##### radial distribution function
 print("Calculating RDF")
-r, rdf = calculate_rdf(positions)
+# r, rdf = calculate_rdf(positions)
 
 ##### plotting
 # Plot the histogram
@@ -239,10 +255,10 @@ plt.title('Diffusion coefficent (VACF): '+str(D_vvac))
 plt.xlim(-100, (1/4 * len(vvac))) # view half of the timesteps
 plt.legend()
 
-# Plot the RDF
-plt.figure()
-plt.plot(r[1:], rdf[1:])
-plt.xlabel('r')
-plt.ylabel('g(r)')
+## Plot the RDF
+#plt.figure()
+#plt.plot(r[1:], rdf[1:])
+#plt.xlabel('r')
+#plt.ylabel('g(r)')
 
 plt.show()

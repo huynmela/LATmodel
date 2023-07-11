@@ -12,12 +12,13 @@
 #include <cmath>
 
 LangevinResults langevin_eom(std::vector<std::vector<double>>& pos,
-    std::vector<std::vector<double>>& vel,
-    double& energy,
-    std::vector<std::vector<double>>& f,
-    std::vector<std::vector<double>>& f1,
-    std::vector<std::vector<int>>& neighborlist,
-    bool& neighborlist_updated) {
+                             std::vector<std::vector<double>>& vel,
+                             double& energy,
+                             std::vector<std::vector<double>>& f,
+                             std::vector<std::vector<double>>& f1,
+                             std::vector<std::vector<int>>& neighborlist,
+                             bool& neighborlist_updated,
+                             std::vector<std::vector<double>>& bond_list) {
     LangevinResults langevinresults(pos, vel, energy, f1);
 
     // Calculate random forces
@@ -33,7 +34,7 @@ LangevinResults langevin_eom(std::vector<std::vector<double>>& pos,
     }
 
     // Calculate forces
-    f = lj_force(f, pos, neighborlist).forces;
+    f = lj_force(f, pos, neighborlist, bond_list).forces;
 
     for (int i = 0; i < pos.size(); i++) {
         // Update velocities (first half-step)
@@ -45,14 +46,14 @@ LangevinResults langevin_eom(std::vector<std::vector<double>>& pos,
         pos[i][1] += vel[i][1] * delt;
         
         // Calculate new forces
-        f1 = lj_force(f1, pos, neighborlist).forces;
+        f1 = lj_force(f1, pos, neighborlist, bond_list).forces;
 
         // Update velocities (second half-step)
         vel[i][0] += 0.5 * f1[i][0] * delt - friction_coef * vel[i][0] * delt / 2 + random_forces[i][0];
         vel[i][1] += 0.5 * f1[i][1] * delt - friction_coef * vel[i][1] * delt / 2 + random_forces[i][1];
     }
 
-    LJForceResults LJi = lj_force(f1, pos, neighborlist);
+    LJForceResults LJi = lj_force(f1, pos, neighborlist, bond_list);
 
     f1 = LJi.forces;
     energy = LJi.energy;

@@ -24,7 +24,7 @@ void update_neighborlist(std::vector<std::vector<double>>& pos,
 			double dy = pos[i][1] - pos[j][1];
 			double distance = std::sqrt(dx * dx + dy * dy);
 
-			if (distance < rc) {
+			if (distance < rcut) {
 				neighborlist[i].push_back(j);
 				neighborlist[j].push_back(i);
 

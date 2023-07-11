@@ -14,6 +14,8 @@
 #include "lj_force.h"
 #include "langevin_eom.h"
 #include "update_neighborlist.h"
+#include "make_bond.h"
+#include "break_bond.h"
 
 #include "simulation.h"
 
@@ -25,7 +27,7 @@ std::vector<std::vector<std::vector<double>>> velocities(steps);
 std::vector<double> T(steps);
 bool neighborlist_updated = true; // Flag for neighborlist recalculation
 
-Result result(KE, PE, positions, velocities, T); //, VACF); // store arrays in results struct
+Result result(KE, PE, positions, velocities, T, bond_list); //, VACF); // store arrays in results struct
 
 /* Run the simulation */
 Result simulation(  std::vector<std::vector<double>>& pos,
@@ -33,7 +35,8 @@ Result simulation(  std::vector<std::vector<double>>& pos,
                     double& energy,
                     std::vector<std::vector<double>>& f,
                     std::vector<std::vector<double>>& f1,
-                    std::vector<std::vector<int>>& neighborlist) {
+                    std::vector<std::vector<int>>& neighborlist,
+                    std::vector<std::vector<double>>& bond_list) {
 
     // Start simulation
     int count = 0;
@@ -50,12 +53,16 @@ Result simulation(  std::vector<std::vector<double>>& pos,
                 forces[1] = 0.0;
             }
             // Recalculate forces for particles in the updated neighborlist
-            LJForceResults lj_force_results = lj_force(f, pos, neighborlist);
+            LJForceResults lj_force_results = lj_force(f, pos, neighborlist, bond_list);
             energy = lj_force_results.energy;
         }
 
+        // Make and break bonds after neighborlist update
+        make_bond(pos, neighborlist, bond_list);
+        break_bond(pos, neighborlist, bond_list);
+
         // Calculate equations of motion using Langevin equations
-        LangevinResults EOM = langevin_eom(pos, vel, energy, f, f1, neighborlist, neighborlist_updated);
+        LangevinResults EOM = langevin_eom(pos, vel, energy, f, f1, neighborlist, neighborlist_updated, bond_list);
 
         // Get the results of the EOM
         std::vector<std::vector<double>> xi = EOM.pos;
@@ -69,7 +76,8 @@ Result simulation(  std::vector<std::vector<double>>& pos,
             sumv2 += v[0] * v[0] + v[1] * v[1];
         }
 
-        // Save position, velocities and temperatures
+        // Save bond_list, position, velocities and temperatures
+        result.bond_list = bond_list;
         result.positions[step] = xi;
         result.velocities[step] = vi;
         result.T[step] = sumv2 / (2 * N);

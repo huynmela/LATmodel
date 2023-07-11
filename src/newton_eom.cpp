@@ -13,10 +13,11 @@ NewtonResults newton_eom(std::vector<std::vector<double>>& pos,
                 std::vector<std::vector<double>>& f, 
                 std::vector<std::vector<double>>& f1,
                 std::vector<std::vector<int>>& neighborlist,
-                bool& neighborlist_updated) {
+                bool& neighborlist_updated,
+                std::vector<std::vector<double>>& bond_list) {
     NewtonResults newtonresults(pos, vel, energy, f1);
     
-    f = lj_force(f, pos, neighborlist).forces;
+    f = lj_force(f, pos, neighborlist, bond_list).forces;
 
     for (int i = 0; i < pos.size(); i++) {
         vel[i][0] += f[i][0] * delt / 2.0;
@@ -27,7 +28,7 @@ NewtonResults newton_eom(std::vector<std::vector<double>>& pos,
 
     update_neighborlist(pos, neighborlist, neighborlist_updated);
 
-    f1 = lj_force(f1, pos, neighborlist).forces;
+    f1 = lj_force(f1, pos, neighborlist, bond_list).forces;
 
     for (int i = 0; i < pos.size(); i++) {
         vel[i][0] += f1[i][0] * delt / 2.0;
