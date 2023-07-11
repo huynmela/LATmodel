@@ -52,7 +52,7 @@ def simulation_results(PATH=os.path.join(os.getcwd(), '..', 'data', 'results')):
 # NOTE: issue with normalizing data. Check to see how the data is being normalized here and return 
 def vvacf(dat):
     """
-    Computes the velocity autocorrelation function (VACF) of a system of particles on the fly.
+    Computes the velocity autocorrelation function (VACF) of a system of particles.
     Data input is windowed using the Hanning window function.
     Windowed data is FFT'd to find the Power Spectral Density (PSD), then inverse FFT for VACF.
     """
@@ -63,12 +63,12 @@ def vvacf(dat):
     dat_windowed = dat[:window_size] * window[:, np.newaxis, np.newaxis]
 
     fft_result = fft(dat_windowed, axis=0)
-    psd = np.abs(fft_result) ** 2
-    vacf_result = ifft(psd, axis=0).real
+    psd = np.real(fft_result * np.conj(fft_result))
+    vacf_result = np.real(ifft(psd, axis=0))
 
     VACF = np.mean(vacf_result, axis=(1, 2))
 
-    return VACF / N
+    return VACF / VACF[0]
 
 
     ## Get the number of timesteps and number of particles
