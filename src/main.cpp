@@ -2,9 +2,12 @@
 
 ---------------------------------------------------------------------- */
 #include <iostream>
+#include <iomanip>
 #include <fstream>
 #include <vector>
 #include <string>
+#include <cmath>
+#include <sstream>
 
 #include "simulation.h"
 #include "globals.h"
@@ -13,7 +16,7 @@
 /* Global variable declarations */ 
 
     // TIME  + SAMPLING
-double tobs = 20.0;    //50000.;                 // observed time
+double tobs = 15.0;    //50000.;                // observed time
 double delt = 0.002;  // 0.0001;                // timestep delta t
 double sampling = 0.1;                          // var. for data collecting frequency
 int tau = static_cast<int>(tobs / sampling);    // var. for data collecting frequency
@@ -21,18 +24,18 @@ int steps = static_cast<int>(tobs / delt);      // var. for data collecting freq
 int insteps = static_cast<int>(tobs / sampling);// var. for data collecting frequency
 
     // BOX/LATTICE SIZING
-int lat_size = 17;                              // lattice cell size
-double length = 20.0;                           // length of the box
-
+int lat_size = 20;                              // lattice cell size
+double length = 40 / sqrt(3);                   // length of the box
+// density = 0.75 = (lat_size / length) ** 2
     // PARTICLES
 int N = lat_size * lat_size;                    // total number of particles
 
     // ENERGETICS
+double T_desired = 0.500;                       // desired temperature
+double sigma = sqrt(T_desired);                 // spread of the distribution
 double beta = 1 / T_desired;                    // inverse temperature
 double friction_coef = 1.0;                     // friction coefficient for Langevin EOM
-double sigma = 0.67082039325; //sqrt(0.45);     // spread of the distribution
-double T_desired = sigma * sigma;               // desired temperature for Langevin thermostat
-double dE = 1.;                                 // bonding energy for 2grb2 to sos and 2 sos to lat
+double dE = -1.;                                 // bonding energy for 2grb2 to sos and 2 sos to lat
 
     // KINETICS
 std::vector<std::vector<double>> rc(N, std::vector<double>(N)); // reaction cutoff distance matrix
@@ -46,7 +49,7 @@ std::vector<double> nattbi(N);                  // neighbor atom index for break
 double rcut = std::pow(2, 1 / 6);               // cutoff distance of forces
 double rmin = 1.5;                              // minimum length of the bond
 double kappa = 80.0;                            // spring constant of the bond
-
+double skin = 0.5; 
 
 
 int main() {
@@ -72,12 +75,19 @@ int main() {
     std::vector<std::vector<std::vector<double>>> velocities = result.velocities;
     std::vector<double> T = result.T;
 
+    std::ostringstream temp;
+    temp << std::fixed;
+    temp << std::setprecision(3);
+    temp << T_desired;
+
+    std::string PATH_TO_RESULTS = "data/results/" + temp.str() + "_";
+
     // Export the simulation results
-    std::ofstream keFile("data/results/KE.txt");
-    std::ofstream peFile("data/results/PE.txt");
-    std::ofstream tFile("data/results/T.txt");
-    std::ofstream positionsFile("data/results/positions.txt");
-    std::ofstream velocitiesFile("data/results/velocities.txt");
+    std::ofstream keFile(PATH_TO_RESULTS + "KE.txt");
+    std::ofstream peFile(PATH_TO_RESULTS + "PE.txt");
+    std::ofstream tFile(PATH_TO_RESULTS + "T.txt");
+    std::ofstream positionsFile(PATH_TO_RESULTS + "positions.txt");
+    std::ofstream velocitiesFile(PATH_TO_RESULTS + "velocities.txt");
 
     std::cout << "Writing KE, PE, T, position, and velocity results..." << std::endl;
 

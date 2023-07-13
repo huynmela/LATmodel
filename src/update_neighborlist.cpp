@@ -20,11 +20,13 @@ void update_neighborlist(std::vector<std::vector<double>>& pos,
 	// Update the neighbor list looking at curent positions
 	for (int i = 0; i < pos.size() - 1; ++i) {
 		for (int j = i + 1; j < pos.size(); ++j) {
-			double dx = pos[i][0] - pos[j][0];
-			double dy = pos[i][1] - pos[j][1];
-			double distance = std::sqrt(dx * dx + dy * dy);
+			double xr = pos[i][0] - pos[j][0];
+			xr = xr - length * round(xr / length); // Minimum image
+			double yr = pos[i][1] - pos[j][1];
+			yr = yr - length * round(yr / length); 
+			double r2 = std::sqrt(xr * xr + yr * yr);
 
-			if (distance < rcut) {
+			if (r2 < (rcut + skin)) {
 				neighborlist[i].push_back(j);
 				neighborlist[j].push_back(i);
 
