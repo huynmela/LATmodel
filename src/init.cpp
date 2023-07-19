@@ -1,19 +1,21 @@
 /* ----------------------------------------------------------------------
 
 ---------------------------------------------------------------------- */
+#include <cmath>
+#include <random>
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <sstream>
+#include <iomanip>
 
 #include "init.h"
 #include "globals.h"
 #include "update_neighborlist.h"
-#include <cmath>
-#include <random>
 
  InitResults init(  std::vector<std::vector<double>>& pos, 
-            std::vector<std::vector<double>>& vel,
-            std::vector<std::vector<int>>& neighborlist,
-            bool& neighborlist_updated,
-            std::vector<std::vector<double>>& bond_list) {
-    InitResults initresults(pos, vel, neighborlist, bond_list);
+                    std::vector<std::vector<double>>& vel) {
+    InitResults initresults(pos, vel);
 
     int cells = length / lat_size;
     int x = 0;
@@ -49,12 +51,22 @@
     initresults.pos = pos;
     initresults.vel = vel;
 
-    // initialize neighborlist
-    update_neighborlist(pos, neighborlist, neighborlist_updated);
-    initresults.neighborlist = neighborlist;
+    // export initial seed
+    if (save_seed) {
+        std::ostringstream temp;
+        temp << std::fixed << std::setprecision(3) << T_desired;
+        std::string PATH_TO_RESULTS = "data/results/seed/";
 
-    // initialize bondlist
-    bond_list.assign(N, std::vector<double>(N)); // 2D vector, size N, -1 indicate no bond
+        std::ofstream pos_init_seed(PATH_TO_RESULTS + "pos_init_seed.txt");
+        std::ofstream vel_init_seed(PATH_TO_RESULTS + "vel_init_seed.txt");
+        
+        for (size_t i = 0; i < N; i++) {
+            pos_init_seed << pos[i][0] << " " << pos[i][1] << "\n";
+            vel_init_seed << vel[i][0] << " " << vel[i][1] << "\n";
+        }
+        pos_init_seed.close();
+        vel_init_seed.close();
+    }
 
     return initresults;
 }

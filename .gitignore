@@ -2,9 +2,11 @@
 /*/
 !/.gitignore
 
+!/data/results/testing_neighborlist/
 !/python/
 /python/.vs/*
-!/data/*/
 !/src/
 /data/.vs/
 /src/vc*
+/src/.vs/*
+/src/x64/*

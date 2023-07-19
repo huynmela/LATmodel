@@ -10,12 +10,12 @@ from scipy.optimize import curve_fit
 from scipy.integrate import cumtrapz
 
 warnings.filterwarnings('ignore')
-
-N = int(20 ** 2)
-length = 40 / np.sqrt(3)
-tobs = 15.
+lat_size = 5
+N = int(lat_size ** 2)
+length = 15.
+tobs = 3.
 delt = 0.002
-T_desired = 0.500
+T_desired = 0.450
 sigma = np.sqrt(T_desired)
 
 tau = int(tobs / 0.1)
@@ -165,19 +165,19 @@ def exp_func(x, a, b):
 vvac = vvacf(v) # Get VACF 
 time_lag = np.arange(0, len(vvac))
 popt_vvac, pcov_vvac = curve_fit(exp_func, time_lag, vvac[:len(time_lag)])
+D_vvac = cumtrapz(vvac[(int(len(vvac) * 0.62)):(int(len(vvac) * 0.8))], dx=delt)[-1] / 2 # VACF diffusion coefficient
 
 print("Calculating MSD")
 time_lags, msd_vals = msd(positions)
 # Compute diffusion coefficient by fitting straight line to the MSD value for large lag times
-fit_range = time_lags > 0.80 * time_lags[-1] 
+fit_range = time_lags > 0.8 * time_lags[-1] 
 slope, intercept, r_val, p_val, std_err = scipy.stats.linregress(time_lags[fit_range], msd_vals[fit_range])
 
-# Calculate the diffusion coefficient as half the slope of the fit line (2dDt \alpha MSD)
+# # Calculate the diffusion coefficient as half the slope of the fit line (2dDt \alpha MSD)
 D_msd = slope / 4 # MSD diffusion coefficient
-D_vvac = cumtrapz(vvac[:int(len(vvac) * 0.82)], dx=delt)[-1] / 2 # VACF diffusion coefficient
 
-### view trajectory, temperature_particlenum.txt
-traj_file(positions, os.path.join(os.getcwd(), '..', 'data', 'animations', '{:.3f}'.format(str(sigma**2)) + '_' + str(N)))
+# ### view trajectory, temperature_particlenum.txt
+traj_file(positions, os.path.join(os.getcwd(), '..', 'data', 'animations', '{:.3f}'.format(sigma**2) + '_' + str(N)))
 
 #### gaussian fitting to histogram
 print("Creating velocity histogram")
@@ -192,7 +192,7 @@ ampl, center, width = popt
 print("Calculating RDF")
 r, rdf = calculate_rdf(positions)
 
-#### plotting
+### plotting
 # Plot the histogram
 plt.figure() 
 plt.hist(np.reshape(v, -1), bins='auto', density=True, alpha=1., label='Simulation')
@@ -201,14 +201,14 @@ plt.title('Mean T: '+str(np.mean(T))+', '+'T set: '+str(sigma**2))
 plt.xlabel('Velocities')
 plt.ylabel('Probability density')
 plt.legend()
-plt.savefig(PLT_PATH + '{:.3f}'.format(str(sigma**2)) + "velocities_histogram.png")
+plt.savefig(PLT_PATH + '{:.3f}'.format(sigma**2) + "velocities_histogram.png")
 
 # Plot the RDF
 plt.figure()
 plt.plot(r[1:], rdf[1:])
 plt.xlabel('r')
 plt.ylabel('g(r)')
-plt.savefig(PLT_PATH + "radial_distribution.png")
+plt.savefig(PLT_PATH + '{:.3f}'.format(sigma**2) + "radial_distribution.png")
 
 # Plot the MSD values on a log-log plot
 plt.figure()
@@ -216,7 +216,7 @@ plt.loglog(time_lags, msd_vals, 'bo')
 plt.title('Diffusion coefficent (MSD): ' + str(D_msd))
 plt.xlabel('Time Lag (tau)')
 plt.ylabel('MSD')
-plt.savefig(PLT_PATH + "msd.png")
+plt.savefig(PLT_PATH + '{:.3f}'.format(sigma**2) + "msd.png")
 
 # Plot the VACF and the fitted exponential function
 plt.figure()
@@ -227,6 +227,6 @@ plt.ylabel('VACF')
 plt.title('Diffusion coefficent (VACF): '+str(D_vvac))
 plt.xlim(-100, (1/4 * len(vvac))) # view half of the timesteps
 plt.legend()
-plt.savefig(PLT_PATH + "vacf.png")
+plt.savefig(PLT_PATH + '{:.3f}'.format(sigma**2) + "vacf.png")
 
 plt.show()
