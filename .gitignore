@@ -2,7 +2,7 @@
 /*/
 !/.gitignore
 
-!/data/results/testing_neighborlist/
+!/data/results/testing_neighborlist/*
 !/python/
 /python/.vs/*
 !/src/
