@@ -1,3 +1,8 @@
+/* ----------------------------------------------------------------------
+Calculates the equations of motion using Newton's EOM with the velocity Verlet. 
+Primary use of this script is to confirm neighbor list functionality as it 
+does not introduce random variables.
+---------------------------------------------------------------------- */
 #include <cmath>
 #include <sstream>
 #include <iostream>
@@ -66,6 +71,7 @@ NewtonResults newton_eom(std::vector<std::vector<double>>& pos,
         vel[m][1] += f1[m][1] * delt / 2.0;
     }
 
+    // Store results in struct 
     newtonresults.energy = energy;
     newtonresults.pos = pos;
     newtonresults.vel = vel;

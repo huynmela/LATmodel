@@ -63,9 +63,10 @@ Result simulation(std::vector<std::vector<double>>& pos,
             f1 = lj_force_results.forces;
         }
 
-        // Calculate equations of motion using Langevin equations
-        //LangevinResults EOM = langevin_eom(pos, vel, energy, f, f1, neighborlist, neighborlist_updated);//, bond_list);
-        NewtonResults EOM = newton_eom(pos, vel, energy, f, f1, neighborlist, neighborlist_updated);
+        // Calculate equations of motion
+        LangevinResults EOM = langevin_eom(pos, vel, energy, f, f1, neighborlist, neighborlist_updated);//, bond_list);
+        
+        // NewtonResults EOM = newton_eom(pos, vel, energy, f, f1, neighborlist, neighborlist_updated); // only for neighbor list test
 
         // Get the results of the EOM
         std::vector<std::vector<double>> xi = EOM.pos;
