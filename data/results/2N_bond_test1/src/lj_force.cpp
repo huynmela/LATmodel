@@ -12,9 +12,9 @@
 #include "langevin_eom.h"
 
 LJForceResults lj_force(
-                std::vector<std::vector<double>>& forces, 
-                std::vector<std::vector<double>>& pos, 
-                std::vector<std::vector<int>>& bond_list) {
+    std::vector<std::vector<double>>& forces,
+    std::vector<std::vector<double>>& pos,
+    std::vector<std::vector<int>>& bond_list) {
 
     double energy = 0.0;
 
@@ -22,7 +22,7 @@ LJForceResults lj_force(
 
     LJForceResults ljforceresults(energy, forces);
 
-    for (int i = 0; i < N; i++) { 
+    for (int i = 0; i < N; i++) {
         for (int j = 0; j < N; j++) {
             if (i != j) {
                 // Calculate the minimum image distance, subtract box length from x, y for periodic boundaries

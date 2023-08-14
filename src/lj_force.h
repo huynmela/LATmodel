@@ -16,8 +16,8 @@ typedef struct LJForceResults{
 
 LJForceResults lj_force(std::vector<std::vector<double>>& forces, 
                         std::vector<std::vector<double>>& pos,
-                        std::vector<std::vector<int>>& neighborlist//,
-                        //std::vector<std::vector<double>>& bond_list
+                        std::vector<std::vector<int>>& neighborlist,
+                        std::vector<std::vector<int>>& bond_list
                 );
 
 #endif  // LJ_FORCE_H

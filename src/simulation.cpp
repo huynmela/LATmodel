@@ -7,18 +7,17 @@
 #include <random>
 #include <cmath>
 #include <fstream>
+#include <ctime>
 
 #include "globals.h"
-
-#include "init.h"
 #include "lj_force.h"
 #include "langevin_eom.h"
-#include "newton_eom.h"
-#include "update_neighborlist.h"
-#include "make_bond.h"
-#include "break_bond.h"
+#include "make_break_bond.h"
 
 #include "simulation.h"
+#include <main.cpp>
+
+int bond_counts = 0;
 
 /* Initialize results arrays, resizes according to tobs*/
 std::vector<double> KE(steps);
@@ -26,7 +25,6 @@ std::vector<double> PE(steps);
 std::vector<std::vector<std::vector<double>>> positions(steps);
 std::vector<std::vector<std::vector<double>>> velocities(steps);
 std::vector<double> T(steps);
-
 Result result(KE, PE, positions, velocities, T);//, bond_list); //, VACF); // store arrays in results struct
 
 /* Run the simulation */
@@ -36,12 +34,18 @@ Result simulation(std::vector<std::vector<double>>& pos,
     std::vector<std::vector<double>>& f,
     std::vector<std::vector<double>>& f1,
     std::vector<std::vector<int>>& neighborlist,
-    bool& neigborlist_updated) {//,
-    //std::vector<std::vector<double>>& bond_list) {
-
+    bool& neigborlist_updated,
+    std::vector<std::vector<int>>& rxn_cutoff,
+    std::vector<int>& nbond,
+    std::vector<std::vector<int>>& bond_list,
+    int& total_bond,
+    std::vector<int>& make_count,
+    std::vector<int>& break_count) {
+    
     for (int step = 0; step < steps; step++) { // runs simulation for all timesteps
         std::cout << "Timestep: " << step << std::endl;
 
+        // Update the neighborlist
         if (neighborlist_updated) {
             for (int i = 0; i < N; i++) { // a given particle i
                 for (int j = 0; j < N; j++){ // go
@@ -51,20 +55,20 @@ Result simulation(std::vector<std::vector<double>>& pos,
         }
 
         // Make and break bonds after neighborlist update
-        // make_bond(pos, neighborlist, bond_list);
-        // break_bond(pos, neighborlist, bond_list);
+        make_break_bond(pos, T_desired, rxn_cutoff, nbond, bond_list, total_bond,
+            make_count, break_count);
 
         // Update neighborlist if flagged
         if (neighborlist_updated) {
             update_neighborlist(pos, neighborlist, neighborlist_updated);
             // Recalculate forces for particles in the updated neighborlist
-            LJForceResults lj_force_results = lj_force(f, pos, neighborlist);
+            LJForceResults lj_force_results = lj_force(f, pos, neighborlist, bond_list);
             energy = lj_force_results.energy;
             f1 = lj_force_results.forces;
         }
 
         // Calculate equations of motion
-        LangevinResults EOM = langevin_eom(pos, vel, energy, f, f1, neighborlist, neighborlist_updated);//, bond_list);
+        LangevinResults EOM = langevin_eom(pos, vel, energy, f, f1, neighborlist, neighborlist_updated, bond_list);//, bond_list);
         
         // NewtonResults EOM = newton_eom(pos, vel, energy, f, f1, neighborlist, neighborlist_updated); // only for neighbor list test
 

@@ -4,10 +4,10 @@
 #include <vector>
 
 typedef struct LangevinResults{
-    std::vector<std::vector<double>>& pos; // (timesteps, particles, [x, y])
-    std::vector<std::vector<double>>& vel; // (timesteps, particles, [x, y])
+    std::vector<std::vector<double> >& pos; // (timesteps, particles, [x, y])
+    std::vector<std::vector<double> >& vel; // (timesteps, particles, [x, y])
     double& energy;
-    std::vector<std::vector<double>>& f1; // (timesteps, particles, [x, y])
+    std::vector<std::vector<double> >& f1; // (timesteps, particles, [x, y])
 
     LangevinResults(std::vector<std::vector<double>>& pos_,
         std::vector<std::vector<double>>& vel_,
@@ -17,11 +17,11 @@ typedef struct LangevinResults{
 } LangevinResults;
 
 LangevinResults langevin_eom(std::vector<std::vector<double>>& pos,
-    std::vector<std::vector<double>>& vel,
+    std::vector<std::vector<double> >& vel,
     double& energy,
-    std::vector<std::vector<double>>& f,
-    std::vector<std::vector<double>>& f1,
-    std::vector<std::vector<int>>& bond_list,
+    std::vector<std::vector<double> >& f,
+    std::vector<std::vector<double> >& f1,
+    std::vector<std::vector<int> >& bond_list,
     double& T_desired
                                 );
 

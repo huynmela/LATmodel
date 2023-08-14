@@ -20,7 +20,9 @@ extern int N;
 extern double sigma, beta, friction_coef, dE;
 
 // KINETICS
-extern double kbond, avg_bonds, total_bond;
+extern double kbond, avg_bonds;
+extern int total_bond, bond_counts;
+
 // FORCES
 extern double rcut, rmin, kappa, skin;
 

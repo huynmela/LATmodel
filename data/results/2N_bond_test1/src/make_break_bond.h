@@ -2,17 +2,15 @@
 #ifndef MAKE_BREAK_BOND_H
 #define MAKE_BREAK_BOND_H
 
-#include <vector>
-#include <gsl/gsl_rng.h>
-#include <gsl/gsl_randist.h>
+#include <vector> 
 
-void make_break_bond(std::vector<std::vector<double>>& pos,
+void make_break_bond(std::vector<std::vector<double> >& pos,
     double& T_desired,
     std::vector<std::vector<int>>& rxn_cutoff,
+    std::vector<int>& nbond,
     std::vector<std::vector<int>>& bond_list,
-    int& step,
-    double& total_bond,
-    std::vector<double>& count_bond,
-    gsl_rng* rng);
+    int& total_bond,
+    std::vector<int>& make_count,
+    std::vector<int>& break_count);
 
 #endif // MAKE_BREAK_BOND_H

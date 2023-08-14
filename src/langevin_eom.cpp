@@ -17,21 +17,20 @@ LangevinResults langevin_eom(std::vector<std::vector<double>>& pos,
                              std::vector<std::vector<double>>& f,
                              std::vector<std::vector<double>>& f1,
                              std::vector<std::vector<int>>& neighborlist,
-                             bool& neighborlist_updated//,
-                             //std::vector<std::vector<double>>& bond_list
-) {
+                             bool& neighborlist_updated,
+                             std::vector<std::vector<int> >& bond_list) {
     LangevinResults langevinresults(pos, vel, energy, f1);
 
     // Calculate forces
-    f = lj_force(f, pos, neighborlist).forces;
+    f = lj_force(f, pos, neighborlist, bond_list).forces;
 
     // Calculate random forces
     std::random_device rd;
     std::mt19937 gen(rd());
     std::normal_distribution<> dist(0, std::sqrt(T_desired * delt * friction_coef / 2.0));
-    std::vector<std::vector<double>> random_forces(pos.size(), std::vector<double>(2));
+    std::vector<std::vector<double>> random_forces(N, std::vector<double>(2));
 
-    for (int i = 0; i < pos.size(); i++) {
+    for (int i = 0; i < N; i++) {
 
         random_forces[i][0] = dist(gen);
         random_forces[i][1] = dist(gen);
@@ -64,7 +63,7 @@ LangevinResults langevin_eom(std::vector<std::vector<double>>& pos,
     if (neighborlist_updated) {
         update_neighborlist(pos, neighborlist, neighborlist_updated);
         // Recalculate forces for particles in the updated neighborlist
-        LJForceResults LJi = lj_force(f1, pos, neighborlist);
+        LJForceResults LJi = lj_force(f1, pos, neighborlist, bond_list);
         f1 = LJi.forces;
         energy = LJi.energy;
         // Reset flag to false since neighborlist is now updated

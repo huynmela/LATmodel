@@ -21,11 +21,12 @@ NewtonResults newton_eom(std::vector<std::vector<double>>& pos,
     std::vector<std::vector<double>>& f,
     std::vector<std::vector<double>>& f1,
     std::vector<std::vector<int>>& neighborlist,
-    bool& neighborlist_updated) {
+    bool& neighborlist_updated,
+    std::vector<std::vector<int>>& bond_list) {
 
     NewtonResults newtonresults(pos, vel, energy, f1);
     
-    f = lj_force(f, pos, neighborlist).forces;
+    f = lj_force(f, pos, neighborlist, bond_list).forces;
     
     for (int i = 0; i < N; i++) {
         
@@ -58,7 +59,7 @@ NewtonResults newton_eom(std::vector<std::vector<double>>& pos,
     if (neighborlist_updated) {
         update_neighborlist(pos, neighborlist, neighborlist_updated);
         // Recalculate forces for particles in the updated neighborlist
-        LJForceResults lj_force_results = lj_force(f, pos, neighborlist);
+        LJForceResults lj_force_results = lj_force(f, pos, neighborlist, bond_list);
         energy = lj_force_results.energy;
         f1 = lj_force_results.forces;
         // Reset flag to false since neighborlist is now updated

@@ -22,8 +22,8 @@ LangevinResults langevin_eom(  std::vector<std::vector<double>>& pos,
                                 std::vector<std::vector<double>>& f,
                                 std::vector<std::vector<double>>& f1,
                                 std::vector<std::vector<int>>& neighborlist, 
-                                bool& neighborlist_updated//,
-                                //std::vector<std::vector<double>>& bond_list
+                                bool& neighborlist_updated,
+                                std::vector<std::vector<int> >& bond_list
                                 );
 
 #endif // LANGEVIN_EOM_H
